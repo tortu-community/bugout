@@ -27,21 +27,21 @@ services:
     logging: *logs
 
   migrate:
-    image: ghcr.io/dougdaulton/bugout-backend:${IMAGE_TAG:?set IMAGE_TAG to a git SHA}
+    image: ghcr.io/tortu-community/bugout-backend:${IMAGE_TAG:?set IMAGE_TAG to a git SHA}
     environment:
       APP_ENV: prod
       AUTH_URL: https://${SITE_ADDRESS:-bugout.report}
     logging: *logs
 
   backend:
-    image: ghcr.io/dougdaulton/bugout-backend:${IMAGE_TAG:?set IMAGE_TAG to a git SHA}
+    image: ghcr.io/tortu-community/bugout-backend:${IMAGE_TAG:?set IMAGE_TAG to a git SHA}
     environment:
       APP_ENV: prod
       AUTH_URL: https://${SITE_ADDRESS:-bugout.report}
     logging: *logs
 
   frontend:
-    image: ghcr.io/dougdaulton/bugout-frontend:${IMAGE_TAG:?set IMAGE_TAG to a git SHA}
+    image: ghcr.io/tortu-community/bugout-frontend:${IMAGE_TAG:?set IMAGE_TAG to a git SHA}
     networks:
       - default
       - edge

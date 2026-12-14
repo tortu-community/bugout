@@ -168,8 +168,8 @@ production's, so it doesn't go through the secrets wrapper.
 
 ```bash
 demo() { docker compose -f compose.yml -f compose.demo.yml -f compose.demo-traefik.yml "$@"; }
-export BACKEND_IMAGE=ghcr.io/dougdaulton/bugout-backend:$IMAGE_TAG
-export FRONTEND_IMAGE=ghcr.io/dougdaulton/bugout-frontend:$IMAGE_TAG
+export BACKEND_IMAGE=ghcr.io/tortu-community/bugout-backend:$IMAGE_TAG
+export FRONTEND_IMAGE=ghcr.io/tortu-community/bugout-frontend:$IMAGE_TAG
 demokey() { op item get bugout-demo --vault "<vault ID>" --fields "label=$1" --reveal; }
 export SECRET_KEY="$(demokey SECRET_KEY)"
 export CONNECTIONS_MASTER_KEY="$(demokey CONNECTIONS_MASTER_KEY)"

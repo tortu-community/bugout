@@ -168,7 +168,7 @@ any `.env*` file but the template, or if the template holds a value.
 
 | Variable | What it's for |
 |---|---|
-| `SECRET_KEY` / `CONNECTIONS_MASTER_KEY` | sane-core's keys (it signs sessions with them). |
+| `SECRET_KEY` / `CONNECTIONS_MASTER_KEY` | sane-core's keys. `SECRET_KEY` seals the short-lived state of a Google connect flow; sessions don't use it. `CONNECTIONS_MASTER_KEY` encrypts the stored Connections. |
 | `CONNECTIONS_KEYS` | Optional: more keys for the stored Connections, used while rotating `CONNECTIONS_MASTER_KEY` (see [`deploy/README.md`](deploy/README.md#rotate-sane-cores-keys)). |
 | `OWNER_EMAIL` | The admin account: the Google account you sign in with. |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google OAuth client. Redirect URI `https://<site>/api/auth/callback/google`. |

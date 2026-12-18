@@ -43,6 +43,9 @@ x-backend-env: &backend-env
   ENV: ${ENV:-production}
   SECRET_KEY:
   CONNECTIONS_MASTER_KEY:
+  # Only while rotating CONNECTIONS_MASTER_KEY (see deploy/README.md, "Rotate
+  # sane-core's keys"): more keys as <version>:<key> pairs.
+  CONNECTIONS_KEYS:
   # The API is reached only through the screens' server on the compose
   # network (and the edge proxy before it), so believe their X-Forwarded-For:
   # the rate limits (sign-in, and the map's public reads) then count each

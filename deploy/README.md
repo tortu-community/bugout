@@ -173,9 +173,10 @@ export FRONTEND_IMAGE=ghcr.io/tortu-community/bugout-frontend:$IMAGE_TAG
 demokey() { op item get bugout-demo --vault "<vault ID>" --fields "label=$1" --reveal; }
 export SECRET_KEY="$(demokey SECRET_KEY)"
 export CONNECTIONS_MASTER_KEY="$(demokey CONNECTIONS_MASTER_KEY)"
+export CONNECTIONS_KEYS="$(demokey CONNECTIONS_KEYS 2>/dev/null)"   # empty unless the keys were rotated
 demo pull backend frontend migrate worker   # app images only, never db
 demo up -d --remove-orphans                  # first switch only: replaces bugout-demo-web-1 and its old db container
-unset SECRET_KEY CONNECTIONS_MASTER_KEY
+unset SECRET_KEY CONNECTIONS_MASTER_KEY CONNECTIONS_KEYS
 ```
 
 The `bugout-demo` item holds two fields, `SECRET_KEY` and
@@ -246,3 +247,39 @@ forward, so if the bad release added one, restore from `deploy/backups/`
 instead.
 
 The demo's local, no-secrets mode is in [`docs/DEMO.md`](../docs/DEMO.md).
+
+## Rotate sane-core's keys
+
+`SECRET_KEY` can simply be replaced: write the new value in the 1Password item,
+then `prod up -d --no-deps backend` (the demo: export it and `demo up -d --no-deps
+backend worker`). Sessions don't depend on it; only a Google connect flow that
+is half way through has to start again.
+
+`CONNECTIONS_MASTER_KEY` can't simply be replaced, because the stored
+Connections (the openrouteservice key among them) are encrypted with it.
+sane-core rotates it with versions: `CONNECTIONS_MASTER_KEY` is version 1 and
+`CONNECTIONS_KEYS` adds more as `<version>:<key>` pairs. To retire the old
+key:
+
+1. Put the new key in the item as `CONNECTIONS_KEYS`, `2:<new key>`, and a
+   fresh, never used key as `CONNECTIONS_MASTER_KEY`. Generate each as
+   `.env.example` says.
+2. Re-encrypt every stored secret under version 2, with the old key given as
+   version 1 for this one run only. Pass it on standard input, so it never
+   shows in a command line:
+
+   ```bash
+   printf '%s\n' "$OLD_KEY" | prod run --rm --no-deps -T backend sh -c \
+     'read -r CONNECTIONS_MASTER_KEY; export CONNECTIONS_MASTER_KEY; exec python -m app.cli connections rotate-keys'
+   ```
+
+   It prints how many it re-encrypted. Check that none failed.
+3. `prod up -d --no-deps backend` (the demo: `backend worker`). Every row
+   now reads with version 2, and the old key opens nothing.
+
+Back up the new keys apart from the database: a lost key makes the secrets it
+encrypted unreadable.
+
+Changing `POSTGRES_PASSWORD` needs the database told too, since Postgres
+reads it only when the volume is first created: `ALTER ROLE` in the `db`
+container first, then the item, then `prod up -d --no-deps backend backup`.
